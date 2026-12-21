@@ -9,9 +9,13 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/SemRels/publisher-pypi/badge)](https://scorecard.dev/viewer/?uri=github.com/SemRels/publisher-pypi)
 [![REUSE status](https://api.reuse.software/badge/github.com/SemRels/publisher-pypi)](https://api.reuse.software/info/github.com/SemRels/publisher-pypi)
 
-PyPI publisher plugin for semrel. It builds Python source and wheel distributions with `python -m build` and uploads them with `twine upload`.
+PyPI publisher plugin for semrel. It builds Python source and wheel
+distributions with `python -m build` and uploads them with `twine upload`.
 
-This plugin is distributed as a standalone Go binary that semrel runs as a subprocess. The binary reads `SEMREL_*` and `SEMREL_PLUGIN_*` environment variables, announces `plugin_schema_version=1` on stderr, and exits non-zero to abort the release when publishing fails.
+This plugin is distributed as a standalone Go binary that semrel runs as a
+subprocess. The binary reads `SEMREL_*` and `SEMREL_PLUGIN_*` environment
+variables, announces `plugin_schema_version=1` on stderr, and exits non-zero to
+abort the release when publishing fails.
 
 ## Installation
 
@@ -23,7 +27,8 @@ go install github.com/SemRels/publisher-pypi/cmd/plugin@latest
 
 ### Docker
 
-Pre-built multi-platform images are published to the GitHub Container Registry on every release:
+Pre-built multi-platform images are published to the GitHub Container Registry
+on every release:
 
 ```bash
 docker pull ghcr.io/semrels/publisher-pypi:latest
@@ -36,7 +41,8 @@ docker pull ghcr.io/semrels/publisher-pypi:latest
 3. Enumerates `dist/*`
 4. Uploads the files with `twine upload` using a PyPI API token
 
-Dry-run mode still runs the build step so CI can verify packaging metadata without publishing anything.
+Dry-run mode still runs the build step so CI can verify packaging metadata
+without publishing anything.
 
 > Future enhancement: PyPI Trusted Publishing via OIDC is intentionally out of scope for the first version. In practice that flow is tightly coupled to CI providers such as GitHub Actions and usually uses `pypa/gh-action-pypi-publish` rather than generic `twine` subprocess execution.
 
@@ -54,7 +60,10 @@ plugins:
 
 ## Options
 
-Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passes each entry to the plugin as the environment variable shown in the table, so you can also set that variable directly (for example in your CI environment) instead of using `args`.
+Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
+passes each entry to the plugin as the environment variable shown in the table,
+so you can also set that variable directly (for example in your CI environment)
+instead of using `args`.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
