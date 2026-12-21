@@ -19,6 +19,14 @@ abort the release when publishing fails.
 
 ## Installation
 
+```sh
+semrel plugin install @semrel/publisher-pypi
+```
+
+This installs the binary from the registry and records its checksums in
+`.semrel.lock`. See the [plugin documentation] for configuration, prerequisites,
+and dry-run behavior.
+
 ### Binary
 
 ```bash
@@ -118,3 +126,5 @@ go test ./...
 ## License
 
 Apache-2.0
+
+[plugin documentation]: https://www.semrel.io/plugins/publishers/publisher-pypi/
