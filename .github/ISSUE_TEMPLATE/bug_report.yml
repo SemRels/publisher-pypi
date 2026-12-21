@@ -1,6 +1,3 @@
-# SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 The semrel Authors
-
 name: Bug Report
 description: Report a bug in publisher-pypi
 labels: ["type: bug", "needs triage"]
