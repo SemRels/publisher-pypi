@@ -12,10 +12,20 @@
 PyPI publisher plugin for semrel. It builds Python source and wheel
 distributions with `python -m build` and uploads them with `twine upload`.
 
-This plugin is distributed as a standalone Go binary that semrel runs as a
-subprocess. The binary reads `SEMREL_*` and `SEMREL_PLUGIN_*` environment
-variables, announces `plugin_schema_version=1` on stderr, and exits non-zero to
-abort the release when publishing fails.
+This plugin is distributed as a standalone Go binary that semrel starts and
+talks to over the semrel gRPC plugin protocol. It reads the release context
+(version, dry-run, ...) from semrel and its settings from `args:` in
+`.semrel.yaml`.
+
+## Protocol
+
+The plugin speaks only the semrel gRPC plugin protocol
+([ADR-001](https://github.com/SemRels/semrel/blob/main/docs/adr/ADR-001-grpc-plugin-transport.md),
+hashicorp/go-plugin). It requires a semrel core with gRPC plugin support
+([SemRels/semrel#432](https://github.com/SemRels/semrel/pull/432)). The legacy
+`SEMREL_*` environment/stdout/exit-code protocol is no longer supported:
+running the binary directly prints a hint and exits with code 2. Use
+`plugin --version` to print the plugin version.
 
 ## Installation
 
@@ -63,15 +73,15 @@ plugins:
     args:
       pypi_token: "${PYPI_API_TOKEN}"
       # Optional for TestPyPI
-      # SEMREL_PLUGIN_PYPI_REPOSITORY_URL: "https://test.pypi.org/legacy/"
+      # pypi_repository_url: "https://test.pypi.org/legacy/"
 ```
 
 ## Options
 
-Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
-passes each entry to the plugin as the environment variable shown in the table,
-so you can also set that variable directly (for example in your CI environment)
-instead of using `args`.
+Every option can be set as an entry under `args` in `.semrel.yaml`. You can
+also set the environment variable shown in the table in the environment semrel
+runs in (for example as a CI secret). `args` take precedence over the
+environment variable.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
@@ -81,39 +91,37 @@ instead of using `args`.
 | `python_bin` | `SEMREL_PLUGIN_PYTHON_BIN` | Optional | Override the detected Python executable. | `python` or `python3` |
 | `twine_bin` | `SEMREL_PLUGIN_TWINE_BIN` | Optional | Override the `twine` executable name. | `twine` |
 
-## `SEMREL_*` release context used
+## Release context used
 
-| Variable | Description |
+| Field | Description |
 | --- | --- |
-| `SEMREL_VERSION` | Resolved release version for the current run. |
-| `SEMREL_NEXT_VERSION` | Next version computed by semrel for the release. |
-| `SEMREL_DRY_RUN` | When `true`, build runs but upload is skipped and planned artifacts are logged. |
+| version | Resolved release version for the current run. |
+| dry-run | When `true`, build runs but upload is skipped and planned artifacts are reported. |
+
+The `Publish` response lists the uploaded distribution files in `published`.
 
 ## Example behavior
 
-Standard PyPI release:
+Standard PyPI release with semrel (`PYPI_API_TOKEN` set in CI):
 
-```bash
-SEMREL_VERSION=v1.2.3 \
-SEMREL_PLUGIN_PYPI_TOKEN=pypi-... \
-semrel-plugin-publisher-pypi
+```yaml
+plugins:
+  - uses: "@semrel/publisher-pypi"
+    phase: release
+    args:
+      pypi_token: "${PYPI_API_TOKEN}"
 ```
 
-TestPyPI release:
+Try the plugin manually with `semrel plugin call`:
 
 ```bash
-SEMREL_VERSION=v1.2.3 \
+# Dry run: builds the distributions, skips the upload
+semrel plugin call publisher-pypi --phase release --version 1.2.3 --dry-run
+
+# TestPyPI release
 SEMREL_PLUGIN_PYPI_TOKEN=pypi-... \
-SEMREL_PLUGIN_PYPI_REPOSITORY_URL=https://test.pypi.org/legacy/ \
-semrel-plugin-publisher-pypi
-```
-
-Dry run:
-
-```bash
-SEMREL_VERSION=v1.2.3 \
-SEMREL_DRY_RUN=true \
-semrel-plugin-publisher-pypi
+semrel plugin call publisher-pypi --phase release --version 1.2.3 \
+  --arg pypi_repository_url=https://test.pypi.org/legacy/
 ```
 
 ## Development
