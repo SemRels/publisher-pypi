@@ -21,8 +21,7 @@ talks to over the semrel gRPC plugin protocol. It reads the release context
 
 The plugin speaks only the semrel gRPC plugin protocol
 ([ADR-001](https://github.com/SemRels/semrel/blob/main/docs/adr/ADR-001-grpc-plugin-transport.md),
-hashicorp/go-plugin). It requires a semrel core with gRPC plugin support
-([SemRels/semrel#432](https://github.com/SemRels/semrel/pull/432)). The legacy
+hashicorp/go-plugin). It requires semrel 0.33.0 or later. The legacy
 `SEMREL_*` environment/stdout/exit-code protocol is no longer supported:
 running the binary directly prints a hint and exits with code 2. Use
 `plugin --version` to print the plugin version.
